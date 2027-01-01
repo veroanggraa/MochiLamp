@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
@@ -83,6 +84,12 @@ fun KawaiiLampScreen(
 
     val coroutineScope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
+
+    // soundSynth owns a Dispatchers.Default CoroutineScope that nothing else cancels; release it
+    // when this screen leaves composition so its scope (and any in-flight tone coroutine) stops.
+    DisposableEffect(soundSynth) {
+        onDispose { soundSynth.release() }
+    }
 
     // Eye tracking state
     var pupilTargetX by remember { mutableStateOf(0f) }

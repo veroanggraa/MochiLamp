@@ -5,6 +5,7 @@ import android.media.AudioFormat
 import android.media.AudioTrack
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.exp
@@ -96,5 +97,9 @@ class KawaiiSoundSynthesizer {
         scope.launch {
             playTone(659.25, 0.18, 0.18f)
         }
+    }
+
+    fun release() {
+        scope.cancel()
     }
 }
