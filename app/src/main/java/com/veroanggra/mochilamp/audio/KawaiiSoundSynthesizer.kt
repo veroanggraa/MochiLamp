@@ -40,8 +40,9 @@ class KawaiiSoundSynthesizer {
             buffer[i] = (sample * Short.MAX_VALUE).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
         }
 
+        var audioTrack: AudioTrack? = null
         try {
-            val audioTrack = AudioTrack.Builder()
+            audioTrack = AudioTrack.Builder()
                 .setAudioAttributes(
                     AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
@@ -60,13 +61,18 @@ class KawaiiSoundSynthesizer {
                 .build()
 
             audioTrack.write(buffer, 0, buffer.size)
-            audioTrack.play()
+            // Marker listener (the only thing that releases this AudioTrack) must be wired up
+            // before play() starts: if it threw after play(), the track would start running with
+            // no listener attached to ever release it, leaking its native playback thread.
             audioTrack.notificationMarkerPosition = buffer.size
             audioTrack.setPlaybackPositionUpdateListener(object : AudioTrack.OnPlaybackPositionUpdateListener {
                 override fun onMarkerReached(track: AudioTrack) { track.release() }
                 override fun onPeriodicNotification(track: AudioTrack) {}
             })
-        } catch (_: Exception) {}
+            audioTrack.play()
+        } catch (_: Exception) {
+            audioTrack?.release()
+        }
     }
 
     fun playSwitchSound(isTurningOn: Boolean) {
